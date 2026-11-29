@@ -7,9 +7,16 @@ import static com.mongodb.client.model.Filters.eq;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+
+import org.bson.Document;
+import org.bson.types.Binary;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.bson.Document;
 
@@ -255,6 +262,39 @@ public class ParakeetBackend {
 
                 //Set up a message object with the given uID and message
                 Document message = new Document("mID",newMsgID).append("msg",msg).append("uID",uID);
+
+                //Insert the message to the messages DB and indicate success 
+                chatroom.messageList.add(uID + ":" + newMsgID);
+                this.getMessagesDB().insertOne(message);
+                return true;
+            }
+            return false;
+        }
+
+        //Add a message to the database (Overloaded to include a file)
+        public boolean sendMessage(int uID, Chatroom chatroom, String msg, String filename){
+            //If a user with the given uID exists
+            if(this.userExists(uID) && msg.length() > 0){
+
+                int newMsgID = getMaxMID(uID)+1;
+
+                //Set up a message object with the given uID and message
+                Document message = new Document("mID",newMsgID).append("msg",msg).append("uID",uID);
+                byte[] fileBytes = null;
+
+                //Fetch the file if it exists
+                try{
+                    fileBytes = Files.readAllBytes(Path.of(filename));
+                } catch (IOException e) {
+                    System.err.println("Failed to find file: " + filename);
+                    e.printStackTrace();
+                }
+
+                //If the file was found, append it to the document
+                if(fileBytes!=null){
+                    message.append("filename", filename);
+                    message.append("rawFile", new Binary(fileBytes));
+                }
 
                 //Insert the message to the messages DB and indicate success 
                 chatroom.messageList.add(uID + ":" + newMsgID);
@@ -554,10 +594,13 @@ public class ParakeetBackend {
         //s.createChatroom(users);
 
         //Testing fetching a chatroom
-        s.fetchChatroom(100).displayInTerminal();
+        //s.fetchChatroom(100).displayInTerminal();
+
+        //Testing sending a file
+        //s.sendMessage(78, s.fetchChatroom(100),"If this doesn't have a file on it, Im gonna flip a table.", "C:/Users/Tommy/Downloads/smile.png");
         
-        
-        
+        //Testing fetching a file
+        //byte[] test = (Binary)(s.findMessage(78, 14).get("rawFile")).getData();
 
 
 
