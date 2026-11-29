@@ -209,11 +209,33 @@ public class ParakeetBackend {
             return false; //Username or uID is taken, so we will not make a new user
         }
 
+        //Returns true if a message exists and has a file attatched to it
+        public boolean msgHasFile(int uID, int mID){      
+            return messageIdExists(uID, mID) && findMessage(uID, mID).get("filename")!=null;
+        }
+
+        public void downloadFile(int uID, int mID, String destinationPath){
+            if (msgHasFile(uID, mID)){
+                try{
+                    Document doc = (Document) this.findMessage(uID, mID);
+                    if(doc!=null){
+                        byte[] rawData = doc.get("rawFile", Binary.class).getData();
+                        Files.write(Path.of(destinationPath), rawData);
+                    }
+                } catch (IOException e) {
+                    System.err.println("Failed to download file!");
+                    e.printStackTrace();
+                }
+            }
+        }
+
         /*
         
         Session : Message related functions    -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   
 
         */
+
+        //Message Access Functions  -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -
 
         //Check the collection to see if a message with the given ID exists
         public boolean messageIdExists(int uID, int mID){
@@ -252,6 +274,8 @@ public class ParakeetBackend {
             //Return outString
             return outString;
         }
+
+        //Message Mutation / Creation Functions  -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -
 
         //Add a message to the database
         public boolean sendMessage(int uID, Chatroom chatroom, String msg ){
@@ -403,12 +427,8 @@ public class ParakeetBackend {
                 }
 
             }
-            
-            
-
-
-
         }
+
 
         //Primative display function for testing
         public void displayInTerminal(){
@@ -600,7 +620,8 @@ public class ParakeetBackend {
         //s.sendMessage(78, s.fetchChatroom(100),"If this doesn't have a file on it, Im gonna flip a table.", "C:/Users/Tommy/Downloads/smile.png");
         
         //Testing fetching a file
-        //byte[] test = (Binary)(s.findMessage(78, 14).get("rawFile")).getData();
+        //s.sendMessage(78, s.fetchChatroom(100), "Uploading the bees", "C:/Users/Tommy/Desktop/New Stuff 2/Personal/DnD/Abrigar_Site/abrigar/static/img/Vespon.png");
+        //s.downloadFile(78, 15, "C:/Users/Tommy/Downloads/parakeetDownload2.png");
 
 
 
