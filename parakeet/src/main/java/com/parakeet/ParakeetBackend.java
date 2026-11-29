@@ -247,7 +247,7 @@ public class ParakeetBackend {
         }
 
         //Add a message to the database
-        public boolean sendMessage(int uID, String msg){
+        public boolean sendMessage(int uID, Chatroom chatroom, String msg ){
             //If a user with the given uID exists
             if(this.userExists(uID) && msg.length() > 0){
 
@@ -257,6 +257,7 @@ public class ParakeetBackend {
                 Document message = new Document("mID",newMsgID).append("msg",msg).append("uID",uID);
 
                 //Insert the message to the messages DB and indicate success 
+                chatroom.messageList.add(uID + ":" + newMsgID);
                 this.getMessagesDB().insertOne(message);
                 return true;
             }
@@ -275,7 +276,7 @@ public class ParakeetBackend {
 
         /*
         
-        Session : Chatroom related functions    -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   
+        Session : Chatroom specific functions    -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -   
 
         */
 
@@ -405,7 +406,12 @@ public class ParakeetBackend {
             //Set up boolean flag to flip if anything changes
             boolean changed = false;
 
-            //Check for changes (TO DO)
+            //Get changes and set flag
+            List<String> tempMessageList = s.getChatroomsDB().find(eq("roomID",this.roomID)).first().getList("messageList", String.class);
+            if(!tempMessageList.equals(this.messageList)){
+                changed = true;
+                this.messageList = tempMessageList;
+            }
 
 
             //Return flag
