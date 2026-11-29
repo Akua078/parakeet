@@ -23,7 +23,7 @@ public class ParakeetUI extends JFrame {
         session = ParakeetBackend.Session.getSession();
 
         // settings for the window of app
-        setTitle("Parakeet");
+        setTitle("Parakeet - Chatroom");
         setSize(500,500);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
