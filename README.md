@@ -2,9 +2,10 @@
 
 Parakeet is an application that can send and receive messages to and from other clients using the parakeet application. 
 
-We will be using AWS' DynamoDB  to serve as a backend. 
+We will be using MongoDB to serve as a backend database. 
 The app will send messages and files to the cloud, and other users with the app will be able to see the messages appear on their app, and download the files that were sent. 
-The app will be written in Java, via VSCode. 
+The app will be written in Java, via VSCode. We will be using maven as an implementation method and dependency management, as well. 
+
 
 Required features to be added:
 - file sending
