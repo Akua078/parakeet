@@ -7,6 +7,8 @@ import com.mongodb.client.model.Sorts;
 public class ParakeetUI extends JFrame {
 
     private final ParakeetBackend.Session session;
+    private final ParakeetBackend.Chatroom chatroom;
+    private final int roomID = 100;
     private final int userID = 78;
 
     // ui components
@@ -21,6 +23,7 @@ public class ParakeetUI extends JFrame {
 
         // connects to database
         session = ParakeetBackend.Session.getSession();
+        chatroom = session.fetchChatroom(roomID);
 
         // settings for the window of app
         setTitle("Parakeet - Chatroom");
@@ -63,7 +66,7 @@ public class ParakeetUI extends JFrame {
 
             // stores message in database if there is text in message
             if (!message.isEmpty()) {
-                boolean stored = session.sendMessage(userID, message);
+                boolean stored = session.sendMessage(userID, chatroom, message);
 
                 // displays error message if the message wasnt stored and leaves uh oh
                 if (!stored) {
