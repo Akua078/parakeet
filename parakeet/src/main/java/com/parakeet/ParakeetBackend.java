@@ -354,7 +354,7 @@ public class ParakeetBackend {
 
         //Creates a new chatroom object to be uploaded to the DB
         //(Does not create a chatroom object)
-        public void createChatroom(Set<Integer> givenUserList){
+        public int createChatroom(Set<Integer> givenUserList){
 
             //Remove users who do not exist
             for(int id : givenUserList){
@@ -369,14 +369,18 @@ public class ParakeetBackend {
                 if(!this.chatroomExists(newID)){
                     this.getChatroomsDB().insertOne(
                         new Document("roomID",newID)
-                        .append("messageList", null)
-                        .append("userList", Arrays.asList(givenUserList.toArray()))
-                    );
-                    break;
-                }
-                else{newID++;}
-            }
+                        .append("messageList", new ArrayList<String>())
+                        .append("userList", new ArrayList<Integer>(givenUserList)
+                    ));
 
+                //Returns ID of newly created room
+                return newID;
+                }
+                //Tries next roomID if current is taken
+                newID++;
+            }
+            //Returns -1 if no available roomID found
+            return -1;
         }
 
     } //End Session class desc

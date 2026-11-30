@@ -15,12 +15,12 @@ public class ParakeetLoginUI extends JFrame {
     JLabel image = new JLabel(i);
     JLabel title = new JLabel("Parakeet");
     JPanel screens = new JPanel(cl);
-    JLabel loginTitle = new JLabel("Login", SwingConstants.CENTER);
+    JLabel loginTitle = new JLabel("Login", JLabel.CENTER);
     JButton loginEnterButton = new JButton("Login");
     JButton loginBackButton = new JButton("Back");
     JTextField loginUsername = new JTextField();
-    JLabel signupTitle = new JLabel("Sign Up", SwingConstants.CENTER);
-    JButton singupEnterButton = new JButton("Login");
+    JLabel signupTitle = new JLabel("Sign Up", JLabel.CENTER);
+    JButton singupEnterButton = new JButton("Sign up");
     JButton signupBackButton = new JButton("Back");
     JPasswordField loginPassword = new JPasswordField();
     JTextField signupUsername = new JTextField();

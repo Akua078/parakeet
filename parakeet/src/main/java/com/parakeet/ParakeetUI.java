@@ -2,13 +2,12 @@ package com.parakeet;
 import java.awt.*;
 import javax.swing.*;
 import org.bson.Document;
-import com.mongodb.client.model.Sorts;
 
 public class ParakeetUI extends JFrame {
 
     private final ParakeetBackend.Session session;
     private final ParakeetBackend.Chatroom chatroom;
-    private final int roomID = 100;
+    private final int roomID;
     private final int userID = 78;
 
     // ui components
@@ -16,20 +15,23 @@ public class ParakeetUI extends JFrame {
     private final JScrollPane scrollPane;
     private final JTextField input;
     private final JButton sendButton;
+    private final JButton backButton;
 
     private int nextMessageY = 10;
 
-    public ParakeetUI() {
+    public ParakeetUI(int roomID) {
 
         // connects to database
         session = ParakeetBackend.Session.getSession();
         chatroom = session.fetchChatroom(roomID);
+        this.roomID = roomID;
 
         // settings for the window of app
         setTitle("Parakeet - Chatroom");
         setSize(500,500);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setAlwaysOnTop(true);
         setLocationRelativeTo(null);
         setLayout(null);
 
@@ -40,7 +42,7 @@ public class ParakeetUI extends JFrame {
 
         // allows to scroll panel
         scrollPane = new JScrollPane(messagePanel);
-        scrollPane.setBounds(0, 0, 486, 415);
+        scrollPane.setBounds(0, 25, 486, 390);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.getVerticalScrollBar().setUnitIncrement(5);
 
@@ -51,11 +53,15 @@ public class ParakeetUI extends JFrame {
         // creates the button to send messages
         sendButton = new JButton("Send!");
         sendButton.setBounds(385, 414, 100, 48);
+
+        backButton = new JButton("Leave Chatroom");
+        backButton.setBounds(0, 0, 150, 25);
         
         // adds components to app window
         add(input);
         add(sendButton);
         add(scrollPane);
+        add(backButton);
         
         // calls function that loads messages from MongoDB
         loadMessagesFromDatabase();
@@ -86,6 +92,7 @@ public class ParakeetUI extends JFrame {
 
         //pressing enter clicks send button
         input.addActionListener(event -> sendButton.doClick());
+        backButton.addActionListener(event -> openChatroomList());
 
         // puts cursor back into input box
         SwingUtilities.invokeLater(() -> {
@@ -100,15 +107,20 @@ public class ParakeetUI extends JFrame {
         nextMessageY = 10;
 
         // fetches messages starting from oldest from database
-        for (Document document : session.getMessagesDB()
-            .find()
-            .sort(Sorts.ascending("_id"))) {
-                int senderID = document.getInteger("uID");
+        for (String messageReference : chatroom.messageList) {
+                String[] parts = messageReference.split(":");
+            
+                int senderID = Integer.parseInt(parts[0]);
+                int messageID = Integer.parseInt(parts[1]);
+
+                Document document = session.findMessage(senderID, messageID);
+
+                if (document == null) {
+                    continue;
+                }
+
                 String message = document.getString("msg");
-
-                // checks if current user did send the message
                 boolean sentByCurrentUser = senderID == userID;
-
                 String senderName;
 
                 // assigns name to sender of message
@@ -192,5 +204,11 @@ public class ParakeetUI extends JFrame {
         // recalculates panel and re-displays
         messagePanel.revalidate();
         messagePanel.repaint();
+    }
+
+    private void openChatroomList() {
+        ParakeetChatroomsUI chatListWindow = new ParakeetChatroomsUI();
+        chatListWindow.setVisible(true);
+        dispose();
     }
 }
