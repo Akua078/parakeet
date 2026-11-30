@@ -284,7 +284,6 @@ public class ParakeetBackend {
                 Document message = new Document("mID",newMsgID).append("msg",msg).append("uID",uID);
 
                 //Insert the message to the messages DB and indicate success 
-                chatroom.messageList.add(uID + ":" + newMsgID);
                 chatroom.addMessage(uID, newMsgID);
                 this.getMessagesDB().insertOne(message);
                 return true;
@@ -318,7 +317,7 @@ public class ParakeetBackend {
                 }
 
                 //Insert the message to the messages DB and indicate success 
-                chatroom.messageList.add(uID + ":" + newMsgID);
+                chatroom.addMessage(uID, newMsgID);
                 this.getMessagesDB().insertOne(message);
                 return true;
             }
