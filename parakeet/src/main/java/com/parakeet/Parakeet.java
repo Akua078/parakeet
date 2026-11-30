@@ -4,7 +4,7 @@ import javax.swing.SwingUtilities;
 public class Parakeet {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            ParakeetUI window = new ParakeetUI(100);
+            ParakeetLoginUI window = new ParakeetLoginUI();
             window.setVisible(true);
         });
     }

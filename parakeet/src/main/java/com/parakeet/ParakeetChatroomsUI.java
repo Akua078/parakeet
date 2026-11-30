@@ -9,18 +9,21 @@ import com.mongodb.client.model.Sorts;
 public class ParakeetChatroomsUI extends JFrame {
     
     private final ParakeetBackend.Session session;
-    private final int userID = 78;
+    private final int userID;
+    private final JLabel loggedInAs;
 
     JPanel chatroomsPanel = new JPanel(null);
     JScrollPane scroll = new JScrollPane(chatroomsPanel);
     JButton logoutButton = new JButton("Log out");
-    JLabel loggedInAs = new JLabel("You are logged in as: user 78");
     JButton createChatroomButton = new JButton("Create chatroom");
 
-    public ParakeetChatroomsUI() {
+    public ParakeetChatroomsUI(int userID) {
 
         session = ParakeetBackend.Session.getSession();
+        this.userID = userID;
 
+        Document user = session.findUser(userID);
+        String username = user.getString("username");
 
         setTitle("Parakeet - Select Chatroom!");
         setSize(500, 500);
@@ -40,6 +43,7 @@ public class ParakeetChatroomsUI extends JFrame {
 
         logoutButton.setBounds(5, 5, 100, 25);
 
+        loggedInAs = new JLabel("Username: " + username);
         loggedInAs.setBounds(275, 5, 210, 25);
 
         createChatroomButton.setBounds(115, 5, 130, 25);
@@ -83,19 +87,22 @@ public class ParakeetChatroomsUI extends JFrame {
     }
 
     private void createChatroom() {
-        String enteredID = JOptionPane.showInputDialog(this, "Enter a used ID to message: ");
+        String enteredUsername = JOptionPane.showInputDialog(this, "Enter a username to message: ");
 
-        if (enteredID == null || enteredID.trim().isEmpty()) {
+        if (enteredUsername == null || enteredUsername.trim().isEmpty()) {
             return;
         }
 
-        try {
-            int otherUserID = Integer.parseInt(enteredID.trim());
+        
+            String username = enteredUsername.trim();
 
-            if (!session.userExists(otherUserID)) {
+            if (!session.userExists(username)) {
                 JOptionPane.showMessageDialog(this, "That user does not exist.");
                 return;
             }
+
+            Document user = session.findUser(username);
+            int otherUserID = user.getInteger("uID");
 
             if (otherUserID == userID) {
                 JOptionPane.showMessageDialog(this, "You cannot create a chatroom with yourself.");
@@ -112,14 +119,10 @@ public class ParakeetChatroomsUI extends JFrame {
             if (newRoomID != -1) {
                 openChatroom(newRoomID);
             }
-
-        } catch (NumberFormatException exception) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid user ID.");
-        }
     }
     
     private void openChatroom(int roomID) {
-        ParakeetUI chatWindow = new ParakeetUI(roomID);
+        ParakeetUI chatWindow = new ParakeetUI(roomID, userID);
         chatWindow.setVisible(true);
         dispose();
     }
@@ -128,12 +131,5 @@ public class ParakeetChatroomsUI extends JFrame {
         ParakeetLoginUI loginWindow = new ParakeetLoginUI();
         loginWindow.setVisible(true);
         dispose();
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            ParakeetChatroomsUI window = new ParakeetChatroomsUI();
-            window.setVisible(true);
-        });
     }
 }

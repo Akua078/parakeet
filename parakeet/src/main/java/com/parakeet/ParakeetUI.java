@@ -8,7 +8,7 @@ public class ParakeetUI extends JFrame {
     private final ParakeetBackend.Session session;
     private final ParakeetBackend.Chatroom chatroom;
     private final int roomID;
-    private final int userID = 78;
+    private final int userID;
 
     // ui components
     private final JPanel messagePanel;
@@ -19,12 +19,13 @@ public class ParakeetUI extends JFrame {
 
     private int nextMessageY = 10;
 
-    public ParakeetUI(int roomID) {
+    public ParakeetUI(int roomID, int userID) {
 
         // connects to database
         session = ParakeetBackend.Session.getSession();
         chatroom = session.fetchChatroom(roomID);
         this.roomID = roomID;
+        this.userID = userID;
 
         // settings for the window of app
         setTitle("Parakeet - Chatroom");
@@ -127,7 +128,8 @@ public class ParakeetUI extends JFrame {
                 if (sentByCurrentUser) {
                     senderName = "You";
                 } else {
-                    senderName = "User" + senderID;
+                    Document senderDocument = session.findUser(senderID);
+                    senderName = senderDocument.getString("username");
                 }
 
                 // displays message that was stored
@@ -207,7 +209,7 @@ public class ParakeetUI extends JFrame {
     }
 
     private void openChatroomList() {
-        ParakeetChatroomsUI chatListWindow = new ParakeetChatroomsUI();
+        ParakeetChatroomsUI chatListWindow = new ParakeetChatroomsUI(userID);
         chatListWindow.setVisible(true);
         dispose();
     }
