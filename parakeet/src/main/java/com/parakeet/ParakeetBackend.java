@@ -1,16 +1,17 @@
-//For Maven
+//For Maven dependency support
 package com.parakeet;
 
-//Imports
+//Mongo Filters Import
 import static com.mongodb.client.model.Filters.eq;
 
+//Java Utilities and File Handling
 import java.util.HashSet;
 import java.util.Set;
-import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
 import java.io.IOException;
 
+//BSON Support imports
 import org.bson.Document;
 import org.bson.types.Binary;
 import java.nio.file.Files;
@@ -200,6 +201,7 @@ public class ParakeetBackend {
             }
             return false; //Username is taken, so we will not make a new user
         }
+
         //Overloaded createUser() function to specify a uID instead of automatically assigning one
         public boolean createUser(String username, String password, int uID){
             if(!this.userExists(username) && !this.userExists(uID)){
@@ -598,18 +600,17 @@ public class ParakeetBackend {
             switch (this.getAuth()){
                 case "anon":
                     this.auth = "standard";
-                    break;
+                    return true;
                 case "standard": 
                     this.auth = "admin";
-                    break;
+                    return true;
                 case "dev":
-                    break;
+                    return false;
                 default:
                     this.auth = "anon";
-                    break;
+                    return false;
                  
             }
-            return false;
         }
 
         //Demotes the user by one auth level, but not from developer 
@@ -617,16 +618,15 @@ public class ParakeetBackend {
             switch (this.getAuth()){
                 case "admin": 
                     this.auth = "standard";
-                    break;
+                   return true;
                 case "standard":
                     this.auth = "anon";
-                    break;
+                    return true;
                 default:
                     this.auth = "anon";
-                    break;
+                    return false;
                  
             }
-            return false;
         }
 
     }
