@@ -9,16 +9,12 @@ import java.util.Set;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import org.bson.Document;
 import org.bson.types.Binary;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import org.bson.Document;
 
 //Mongo Imports
 import com.mongodb.BasicDBObject;
@@ -289,7 +285,7 @@ public class ParakeetBackend {
 
                 //Insert the message to the messages DB and indicate success 
                 chatroom.messageList.add(uID + ":" + newMsgID);
-                chatroom.addMessage(this, uID, newMsgID);
+                chatroom.addMessage(uID, newMsgID);
                 this.getMessagesDB().insertOne(message);
                 return true;
             }
@@ -346,14 +342,14 @@ public class ParakeetBackend {
         */
 
         //Check to see if a chatroom exists
-        public boolean chatroomExists(int id){
-            Document doc = this.getChatroomsDB().find(eq("roomID", id)).first();
+        public boolean chatroomExists(int rID){
+            Document doc = this.getChatroomsDB().find(eq("roomID", rID)).first();
             return doc!=null;
         }
 
         //Pull a chatroom from the database and return it as a chatroom object
         public Chatroom fetchChatroom(int roomID){
-            Chatroom cR = new Chatroom(this,roomID);
+            Chatroom cR = new Chatroom(roomID);
             return cR;
         }
 
@@ -403,7 +399,10 @@ public class ParakeetBackend {
         int userCount;                  //Number of users currently in the room
 
         //Public constructor
-        public Chatroom(Session s, int id){
+        public Chatroom(int id){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
 
             //Room ID is given
             this.roomID = id;
@@ -444,32 +443,70 @@ public class ParakeetBackend {
         //CHATROOM USER MANAGEMENT - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
         //Add a user to the chatroom
-        public boolean addUser(Session s, int id){
-            if(s.userExists(id)){
-                this.userList.add(id);
-                this.userCount = this.userList.size();
+        public boolean addUser(int uID){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
+
+            if(!s.userExists(uID)){
+                this.userList.add(uID);
+                s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("userList",this.userList));
                 return true;
             }
             return false;
         }
 
         //Add a user to the chatroom
-        public void addMessage(Session s, int uID, int mID){
-            System.out.println("ADDING " + uID + ":" + mID);
-            this.messageList.add(uID + ":" + mID);
-            s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("messageList",this.messageList));
+        public boolean addMessage(int uID, int mID){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
+
+            if(!s.messageIdExists(uID, mID)){
+                this.messageList.add(uID + ":" + mID);
+                s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("messageList",this.messageList));
+                return true;
+            }
+            return false;
         }
 
         //Remove a user from the chatroom
-        public boolean removeUser(int id){
-            return this.userList.remove(id);
+        public boolean removeUser(int uID){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
+
+            if(s.userExists(uID) && this.userList.contains(uID)){
+                this.userList.remove(uID);
+                s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("userList",this.userList));
+                return true;
+            }
+            return false;
         }
+
+        //Remove a message from the chatroom
+        public boolean removeMessage(int uID, int mID){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
+
+            if(s.messageIdExists(uID, mID) && this.messageList.contains(uID + ":" + mID)){
+                this.messageList.remove(uID + ":" + mID);
+                s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("messageList",this.messageList));
+                return true;
+            }
+            return false;
+        }
+
 
         //CHATROOM MESSAGE DISPLAY AND REFRESH - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
         //Fetch chat messages (refresh)
         //Returns true if anything changed, false otherwise
-        public boolean fetchMessages(Session s){
+        public boolean fetchMessages(){
+
+            //Establish Session link if one does not exist
+            Session s = Session.getSession();
 
             //Set up boolean flag to flip if anything changes
             boolean changed = false;
@@ -535,6 +572,10 @@ public class ParakeetBackend {
                 s.getUsersDB().updateOne(Filters.eq("uID",this.uID),Updates.set("username", newUsername));
             }
             return false;
+        }
+
+        public void setPassword(String newPassword){
+            Session.getSession().getUsersDB().updateOne(Filters.eq("uID",this.uID),Updates.set("password", newPassword));
         }
 
         //Promotes the user by one auth level, but not to developer
