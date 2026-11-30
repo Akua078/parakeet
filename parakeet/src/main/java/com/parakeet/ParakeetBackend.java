@@ -147,6 +147,18 @@ public class ParakeetBackend {
             return (int) this.getMessagesDB().countDocuments(eq("uID",uID));
         }
 
+        //Validate a login attempt by comparing the password to the given user's password (if that user exists)
+        public boolean validateLogin(String username, String password){
+            
+            if(userExists(username)){
+                if(findUser(username).get("password").equals(password)){
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         //Delete a User from the database (Could cause lots of issues, so use with caution!)
         //Only permitted to be called by users with higher authorizations!
         //Overloaded to allow for calls passing the username or the uID
