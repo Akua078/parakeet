@@ -289,6 +289,7 @@ public class ParakeetBackend {
 
                 //Insert the message to the messages DB and indicate success 
                 chatroom.messageList.add(uID + ":" + newMsgID);
+                chatroom.addMessage(this, uID, newMsgID);
                 this.getMessagesDB().insertOne(message);
                 return true;
             }
@@ -396,10 +397,10 @@ public class ParakeetBackend {
     public static class Chatroom{
 
         //Chatroom attributes
-        int roomID;              //key
-        Set<Integer> userList;   //Stores recipients of these messages
-        List<String> messageList;    //Stores the mIDs of the messages and the uIDs of the senders [uID, mID]
-        int userCount;           //Number of users currently in the room
+        int roomID;                     //key
+        Set<Integer> userList;          //Stores recipients of these messages
+        List<String> messageList;       //Stores the mIDs of the messages and the uIDs of the senders [uID, mID]
+        int userCount;                  //Number of users currently in the room
 
         //Public constructor
         public Chatroom(Session s, int id){
@@ -450,6 +451,13 @@ public class ParakeetBackend {
                 return true;
             }
             return false;
+        }
+
+        //Add a user to the chatroom
+        public void addMessage(Session s, int uID, int mID){
+            System.out.println("ADDING " + uID + ":" + mID);
+            this.messageList.add(uID + ":" + mID);
+            s.getChatroomsDB().updateOne(eq("roomID",this.roomID),Updates.set("messageList",this.messageList));
         }
 
         //Remove a user from the chatroom
@@ -622,6 +630,13 @@ public class ParakeetBackend {
         //Testing fetching a file
         //s.sendMessage(78, s.fetchChatroom(100), "Uploading the bees", "C:/Users/Tommy/Desktop/New Stuff 2/Personal/DnD/Abrigar_Site/abrigar/static/img/Vespon.png");
         //s.downloadFile(78, 15, "C:/Users/Tommy/Downloads/parakeetDownload2.png");
+
+        //Testing message fetching (refreshing)
+        s.fetchChatroom(100).displayInTerminal();
+        s.sendMessage(78, s.fetchChatroom(100), "Adding message");
+        //s.fetchChatroom(100).addMessage(s, 78, 14);
+
+        s.fetchChatroom(100).displayInTerminal();
 
 
 
