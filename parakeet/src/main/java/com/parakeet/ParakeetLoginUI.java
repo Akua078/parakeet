@@ -118,29 +118,39 @@ public class ParakeetLoginUI extends JFrame {
         //start on intro
         cl.show(screens, "INTRO");
 
+        //sends login or signup info to verify when clicking button
         loginEnterButton.addActionListener(e -> loginInfoSent());
         singupEnterButton.addActionListener(e -> signupInfoSent());
     }
 
+    //sends login info to validate
     private void loginInfoSent() {
+        //stores the user input from username and password text fields
         String un = loginUsername.getText();
         String pw = String.valueOf(loginPassword.getPassword());
 
+        //if login does exist, userID of user is passed to open up the next screen as logged in user
         if (session.validateLogin(un, pw)) {
             Document user = session.findUser(un);
             int userID = user.getInteger("uID");
 
+            //passes on userID to screen with co
             openChatroomList(userID);
+        //if login doesn't exist, shows error message
         } else {
             JOptionPane.showMessageDialog(this, "Login info does not exist or is incorrect, try again.");
         }
     }
 
+    //sends entered signup info to create
     private void signupInfoSent() {
+        //stores user input from username and password text fields
         String un = signupUsername.getText();
         String pw = String.valueOf(signupPassword.getPassword());
 
+        //if info isn't in use, shows success message
         if (session.createUser(un, pw)) {
+            //asks user if they want to be taken to login screen
             int answer = JOptionPane.showOptionDialog(
                 this, 
                 "Would you like to login now?", 
@@ -151,16 +161,19 @@ public class ParakeetLoginUI extends JFrame {
                 null,  
                 null);
 
+            //takes user  to login screen if yes is pressed
             if (answer == JOptionPane.YES_OPTION) {
                 cl.show(screens, "LOGIN");
             }
+        // if info IS in use, shows error message
         } else {
-            JOptionPane.showMessageDialog(this, "Username is already taken, try again.");
+            JOptionPane.showMessageDialog(this, "Username is already taken, try another.");
         }
     }
 
+    //takes user to window with their chatrooms
     private void openChatroomList(int userID) {
-        ParakeetChatroomsUI chatListWindow = new ParakeetChatroomsUI(userID);
+        ParakeetChatroomListUI chatListWindow = new ParakeetChatroomListUI(userID);
         chatListWindow.setVisible(true);
         dispose();
     }
