@@ -6,21 +6,15 @@ We will be using MongoDB to serve as a backend database.
 The app will send messages and files to the cloud, and other users with the app will be able to see the messages appear on their app, and download the files that were sent. 
 The app will be written in Java, via VSCode. We will be using maven as an implementation method and dependency management, as well. 
 
+To run Parakeet, simply run the main function of Parakeet.java in an IDE. A window should open. Ensure you have Maven and a JRE installed. 
 
-Required features to be added:
-- file sending
-- create accounts
-- messaging between two users
-- chatrooms
+Parakeet.java                 - The main file, run to open Parakeet
 
-Misc features to be added:
-- sound played when receiving/sending messages
-- messaging between more than two users
-- customize color of message boxes
-- customize color of font
-- customize font
-- customize color of background
-- option to set image as background
-- timestamp of message
-- better postion of user name
-- etc...
+ParakeetBackend.java          - The backend library for accessing the database
+
+ParakeetChatroomListUI.java   - The implementation for the chatrooms list screen
+
+ParakeetChatUI.java           - The implementation for the chat screen
+
+ParakeetLoginUI.java          - The implementation for the login screen
+
