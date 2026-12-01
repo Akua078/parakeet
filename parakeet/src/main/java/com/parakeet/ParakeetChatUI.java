@@ -2,6 +2,7 @@ package com.parakeet;
 import java.awt.*;
 import javax.swing.*;
 import org.bson.Document;
+import java.io.File;
 
 public class ParakeetChatUI extends JFrame {
 
@@ -15,6 +16,7 @@ public class ParakeetChatUI extends JFrame {
     private final JTextField input;
     private final JButton sendButton;
     private final JButton backButton;
+    private final JButton sendFileButton;
 
     private int nextMessageY = 10;
 
@@ -22,7 +24,9 @@ public class ParakeetChatUI extends JFrame {
 
         // connects to database
         session = ParakeetBackend.Session.getSession();
+        //loads chatroom from database
         chatroom = session.fetchChatroom(roomID);
+        //stores logged in uID
         this.userID = userID;
 
         // settings for the window of app
@@ -30,7 +34,6 @@ public class ParakeetChatUI extends JFrame {
         setSize(500,500);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setAlwaysOnTop(true);
         setLocationRelativeTo(null);
         setLayout(null);
 
@@ -47,12 +50,17 @@ public class ParakeetChatUI extends JFrame {
 
         // creates the section to type up new messages
         input = new JTextField();
-        input.setBounds(0, 413, 385, 50);
+        input.setBounds(0, 413, 285, 50);
 
         // creates the button to send messages
         sendButton = new JButton("Send!");
         sendButton.setBounds(385, 414, 100, 48);
 
+        //creates button to send files
+        sendFileButton = new JButton("Send file");
+        sendFileButton.setBounds(285, 414, 100, 48);
+
+        //creates button to leave chatroom
         backButton = new JButton("Leave Chatroom");
         backButton.setBounds(0, 0, 150, 25);
         
@@ -61,6 +69,7 @@ public class ParakeetChatUI extends JFrame {
         add(sendButton);
         add(scrollPane);
         add(backButton);
+        add(sendFileButton);
         
         // calls function that loads messages from MongoDB
         loadMessagesFromDatabase();
@@ -85,13 +94,15 @@ public class ParakeetChatUI extends JFrame {
                 //clears input box and the curso back into it
                 input.setText("");
                 input.requestFocusInWindow();
-
             }
         });
 
         //pressing enter clicks send button
         input.addActionListener(event -> sendButton.doClick());
+
         backButton.addActionListener(event -> openChatroomList());
+
+        sendFileButton.addActionListener(e -> chooseAndSendFile());
 
         // puts cursor back into input box
         SwingUtilities.invokeLater(() -> {
@@ -107,12 +118,15 @@ public class ParakeetChatUI extends JFrame {
 
         // fetches messages starting from oldest from database
         for (String messageReference : chatroom.messageList) {
-                String[] parts = messageReference.split(":");
+            //seperates uID and messageID    
+            String[] parts = messageReference.split(":");
             
+                //converts ID into integers
                 int senderID = Integer.parseInt(parts[0]);
                 int messageID = Integer.parseInt(parts[1]);
 
-                Document document = session.findMessage(senderID, messageID);
+            //finds message in databse
+            Document document = session.findMessage(senderID, messageID);
 
                 if (document == null) {
                     continue;
@@ -202,6 +216,106 @@ public class ParakeetChatUI extends JFrame {
         messagePanel.setPreferredSize(new Dimension(480, Math.max(350, nextMessageY + 20)));
 
         // recalculates panel and re-displays
+        messagePanel.revalidate();
+        messagePanel.repaint();
+    }
+
+    private void chooseAndSendFile() {
+        JFileChooser fileChooser = new JFileChooser();
+
+        int result = fileChooser.showOpenDialog(this);
+
+        if (result != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File selectedFile = fileChooser.getSelectedFile();
+
+        String fileName = selectedFile.getName();
+
+        Boolean stored = session.sendMessage(
+            userID, 
+            chatroom, 
+            "File: " + fileName, 
+            selectedFile.getAbsolutePath()
+        );
+
+        if (!stored) {
+            JOptionPane.showMessageDialog(null, "ERROR: File couldn't be sent.");
+            return;
+        }
+
+        int fileMessageID = session.getMaxMID(userID);
+
+        addFileButtonToScreen(
+            "You",
+            userID,
+            fileMessageID,
+            fileName,
+            true
+        );
+    }
+
+    private void addFileButtonToScreen(
+        String sender,
+        int senderID,
+        int messageID,
+        String filename,
+        boolean sentByCurrentUser
+    ) {
+        JButton fileButton = new JButton(sender + ": Download " + filename);
+
+        fileButton.setForeground(Color.WHITE);
+
+        /*if (sentByCurrentUser) {
+            fileButton.setBackground(new Color(3, 162, 233));
+        } else {
+            fileButton.setBackground(new Color(20, 186, 23));
+        }*/
+        
+        int messageWidth = 300;
+        int messageHeight = 50;
+        int panelWidth = 475;
+        int margin = 25;
+        int messageX;
+
+        if (sentByCurrentUser) {
+            messageX = panelWidth - margin - messageWidth;
+        } else {
+            messageX = margin;
+        }
+
+        fileButton.setBounds(
+            messageX,
+            nextMessageY,
+            messageWidth,
+            messageHeight
+        );
+
+        fileButton.addActionListener(e -> {
+            JFileChooser saveChooser = new JFileChooser();
+
+            saveChooser.setSelectedFile(new File(filename));
+
+            int result = saveChooser.showSaveDialog(this);
+
+            if (result == JFileChooser.APPROVE_OPTION) {
+                File saveLocation = saveChooser.getSelectedFile();
+
+                session.downloadFile(
+                    senderID, 
+                    messageID, 
+                    saveLocation.getAbsolutePath()
+                );
+            }
+        });
+
+        messagePanel.add(fileButton);
+
+        nextMessageY += messageHeight + 5;
+
+        messagePanel.setPreferredSize(new Dimension(480, Math.max(350, nextMessageY + 20)));
+
         messagePanel.revalidate();
         messagePanel.repaint();
     }

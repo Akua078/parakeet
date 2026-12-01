@@ -39,7 +39,6 @@ public class ParakeetLoginUI extends JFrame {
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setAlwaysOnTop(true);
 
         //intro screen visuals
         intro.setBackground(new Color(227, 229, 232));
