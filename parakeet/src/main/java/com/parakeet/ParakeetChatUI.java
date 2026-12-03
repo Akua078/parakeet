@@ -7,16 +7,19 @@ import java.io.File;
 public class ParakeetChatUI extends JFrame {
 
     private final ParakeetBackend.Session session;
-    private final ParakeetBackend.Chatroom chatroom;
+    private ParakeetBackend.Chatroom chatroom;
     private final int userID;
+    private final int roomID;
 
     // ui components
+    private final JLabel loggedInAs;
     private final JPanel messagePanel;
     private final JScrollPane scrollPane;
     private final JTextField input;
     private final JButton sendButton;
     private final JButton backButton;
     private final JButton sendFileButton;
+    private final JButton refreshButton;
 
     private int nextMessageY = 10;
 
@@ -28,14 +31,19 @@ public class ParakeetChatUI extends JFrame {
         chatroom = session.fetchChatroom(roomID);
         //stores logged in uID
         this.userID = userID;
+        this.roomID = roomID;
+        //finds username of logged in user
+        Document user = session.findUser(userID);
+        String username = user.getString("username");
+
 
         // settings for the window of app
         setTitle("Parakeet - Chatroom");
         setSize(500,500);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
         setLayout(null);
+        setLocationRelativeTo(null);
 
         // creates panel for messages to be in
         messagePanel = new JPanel(null);
@@ -44,7 +52,7 @@ public class ParakeetChatUI extends JFrame {
 
         // allows to scroll panel
         scrollPane = new JScrollPane(messagePanel);
-        scrollPane.setBounds(0, 25, 486, 390);
+        scrollPane.setBounds(0, 25, 487, 390);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.getVerticalScrollBar().setUnitIncrement(5);
 
@@ -61,8 +69,17 @@ public class ParakeetChatUI extends JFrame {
         sendFileButton.setBounds(285, 414, 100, 48);
 
         //creates button to leave chatroom
-        backButton = new JButton("Leave Chatroom");
-        backButton.setBounds(0, 0, 150, 25);
+        backButton = new JButton("\u21A9");
+        backButton.setBounds(0, 0, 75, 25);
+
+        //creates button to refresh chatroom
+        refreshButton = new JButton("\u27F3");
+        refreshButton.setFont(refreshButton.getFont().deriveFont(20f));
+        refreshButton.setBounds(421, 0, 65, 25);
+
+        //creates text to show who user is logged in as, position and size of it too
+        loggedInAs = new JLabel("Username: " + username);
+        loggedInAs.setBounds(260, 5, 150, 25);
         
         // adds components to app window
         add(input);
@@ -70,7 +87,9 @@ public class ParakeetChatUI extends JFrame {
         add(scrollPane);
         add(backButton);
         add(sendFileButton);
-        
+        add(refreshButton);
+        add(loggedInAs);
+
         // calls function that loads messages from MongoDB
         loadMessagesFromDatabase();
 
@@ -104,6 +123,8 @@ public class ParakeetChatUI extends JFrame {
 
         sendFileButton.addActionListener(e -> chooseAndSendFile());
 
+        refreshButton.addActionListener(e -> loadMessagesFromDatabase());
+
         // puts cursor back into input box
         SwingUtilities.invokeLater(() -> {
             input.requestFocusInWindow();
@@ -112,6 +133,9 @@ public class ParakeetChatUI extends JFrame {
 
     // loads past messages from mongodb
     private void loadMessagesFromDatabase() {
+        //fetches chatroom to load new messages from database
+        chatroom = session.fetchChatroom(roomID);
+        
         // gets rid of messages that have already been displayed
         messagePanel.removeAll();
         nextMessageY = 10;
@@ -143,9 +167,21 @@ public class ParakeetChatUI extends JFrame {
                     Document senderDocument = session.findUser(senderID);
                     senderName = senderDocument.getString("username");
                 }
+                
+                if (message != null && message.startsWith("File: ")) {
+                    String filename = message.substring(6);
 
+                    addFileButtonToScreen(
+                        senderName, 
+                        senderID, 
+                        messageID, 
+                        filename, 
+                        sentByCurrentUser
+                    );
+                } else {
                 // displays message that was stored
                 addMessageToScreen(senderName, message, sentByCurrentUser);
+                }
             }
 
             // moves scrollbar to bottom as newer messages come in
@@ -264,14 +300,7 @@ public class ParakeetChatUI extends JFrame {
         boolean sentByCurrentUser
     ) {
         JButton fileButton = new JButton(sender + ": Download " + filename);
-
-        fileButton.setForeground(Color.WHITE);
-
-        /*if (sentByCurrentUser) {
-            fileButton.setBackground(new Color(3, 162, 233));
-        } else {
-            fileButton.setBackground(new Color(20, 186, 23));
-        }*/
+        fileButton.setForeground(Color.BLACK);
         
         int messageWidth = 300;
         int messageHeight = 50;

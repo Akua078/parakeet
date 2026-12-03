@@ -15,8 +15,9 @@ public class ParakeetChatroomListUI extends JFrame {
 
     //ui componenents
     private final JLabel loggedInAs;
+    private final JScrollPane scroll;
+    private final JButton refreshButton;
     JPanel chatroomsPanel = new JPanel(null);
-    JScrollPane scroll = new JScrollPane(chatroomsPanel);
     JButton logoutButton = new JButton("Log out");
     JButton createChatroomButton = new JButton("Create chatroom");
 
@@ -40,10 +41,12 @@ public class ParakeetChatroomListUI extends JFrame {
 
         //creates panel to hold chatroom buttons
         chatroomsPanel.setBackground(new Color(227, 229, 232));
-        chatroomsPanel.setPreferredSize(new Dimension(480, 400));
+        chatroomsPanel.setPreferredSize(new Dimension(470, 400));
 
         //allows chatroom panel to scroll
-        scroll.setBounds(0, 30, 486, 470);
+        UIManager.put("ScrollBar.width", 20);
+        scroll = new JScrollPane(chatroomsPanel);
+        scroll.setBounds(0, 30, 487, 450);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(5);
 
@@ -52,16 +55,22 @@ public class ParakeetChatroomListUI extends JFrame {
 
         //creates text to show who user is logged in as, position and size of it too
         loggedInAs = new JLabel("Username: " + username);
-        loggedInAs.setBounds(275, 5, 210, 25);
+        loggedInAs.setBounds(260, 5, 150, 25);
 
         //position and size of button to create chatroom
         createChatroomButton.setBounds(115, 5, 130, 25);
+
+        //creates button to refresh chatroom
+        refreshButton = new JButton("\u27F3");
+        refreshButton.setFont(refreshButton.getFont().deriveFont(20f));
+        refreshButton.setBounds(421, 5, 65, 25);
 
         //adds components to screen
         add(logoutButton);
         add(loggedInAs);
         add(scroll);
         add(createChatroomButton);
+        add(refreshButton);
 
         //calls method to load chatrooms logged in user is in
         loadChatrooms();
@@ -70,6 +79,8 @@ public class ParakeetChatroomListUI extends JFrame {
         createChatroomButton.addActionListener(e -> createChatroom());
         //logs out and sends user to login screen when log out button is pressed
         logoutButton.addActionListener(e -> logOutOfChatroomList());
+        //refreshes chatrooms screen when button is pressed
+        refreshButton.addActionListener(e -> loadChatrooms());
     }
 
     //loads chatrooms logged in user is in
