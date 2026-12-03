@@ -120,6 +120,10 @@ public class ParakeetLoginUI extends JFrame {
         //sends login or signup info to verify when clicking button
         loginEnterButton.addActionListener(e -> loginInfoSent());
         singupEnterButton.addActionListener(e -> signupInfoSent());
+        loginUsername.addActionListener(event -> loginEnterButton.doClick());
+        loginPassword.addActionListener(event -> loginEnterButton.doClick());
+        signupUsername.addActionListener(event -> singupEnterButton.doClick());
+        signupPassword.addActionListener(event -> singupEnterButton.doClick());
     }
 
     //sends login info to validate
