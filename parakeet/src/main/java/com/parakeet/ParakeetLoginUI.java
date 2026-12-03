@@ -7,6 +7,11 @@ public class ParakeetLoginUI extends JFrame {
 
     private final ParakeetBackend.Session session;
 
+    private final JLabel lU;
+    private final JLabel lP;
+    private final JLabel sU;
+    private final JLabel sP;
+
     //ui components, ignore how horrible this looks LOLL
     JButton loginButton = new JButton("Login");
     JButton signupButton = new JButton("Sign Up");
@@ -74,6 +79,10 @@ public class ParakeetLoginUI extends JFrame {
         loginBackButton.setBounds(175, 400, 150, 50);
         loginUsername.setBounds(150, 170, 200, 35);
         loginPassword.setBounds(150, 220, 200, 35);
+        lU = new JLabel("Username");
+        lU.setBounds(90, 170, 100, 35);
+        lP = new JLabel("Password");
+        lP.setBounds(90, 220, 100, 35);
 
         //adds components to login screen
         login.add(loginUsername);
@@ -81,6 +90,8 @@ public class ParakeetLoginUI extends JFrame {
         login.add(loginTitle);
         login.add(loginEnterButton);
         login.add(loginBackButton);
+        login.add(lU);
+        login.add(lP);
 
         //signup screen visuals
         signup.setBackground(new Color(227, 229, 232));
@@ -93,6 +104,10 @@ public class ParakeetLoginUI extends JFrame {
         signupBackButton.setBounds(175, 400, 150, 50);
         signupUsername.setBounds(150, 170, 200, 35);
         signupPassword.setBounds(150, 220, 200, 35);
+        sU = new JLabel("Username");
+        sU.setBounds(90, 170, 100, 35);
+        sP = new JLabel("Password");
+        sP.setBounds(90, 220, 100, 35);
 
         //ads components to signup screen
         signup.add(signupUsername);
@@ -100,6 +115,8 @@ public class ParakeetLoginUI extends JFrame {
         signup.add(signupTitle);
         signup.add(singupEnterButton);
         signup.add(signupBackButton);
+        signup.add(sU);
+        signup.add(sP);
 
         //adds screens with cardlayout
         screens.add(intro, "INTRO");
@@ -150,6 +167,11 @@ public class ParakeetLoginUI extends JFrame {
         //stores user input from username and password text fields
         String un = signupUsername.getText();
         String pw = String.valueOf(signupPassword.getPassword());
+
+        if (pw.isEmpty() || un.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "ERROR: Username or password cannot be empty, try again.");
+            return;
+        }
 
         //if info isn't in use, shows success message
         if (session.createUser(un, pw)) {
