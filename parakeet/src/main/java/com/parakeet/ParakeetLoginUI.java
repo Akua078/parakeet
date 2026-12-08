@@ -151,11 +151,8 @@ public class ParakeetLoginUI extends JFrame {
 
         //if login does exist, userID of user is passed to open up the next screen as logged in user
         if (session.validateLogin(un, pw)) {
-            Document user = session.findUser(un);
-            int userID = user.getInteger("uID");
-
-            //passes on userID to screen with co
-            openChatroomList(userID);
+            //passes on userID to open chatroom list screen as logged in user
+            openChatroomList(session.findUser(un).getInteger("uID"));
         //if login doesn't exist, shows error message
         } else {
             JOptionPane.showMessageDialog(this, "Login info does not exist or is incorrect, try again.");
@@ -168,6 +165,7 @@ public class ParakeetLoginUI extends JFrame {
         String un = signupUsername.getText();
         String pw = String.valueOf(signupPassword.getPassword());
 
+        //makes sure signup fields cant be empty
         if (pw.isEmpty() || un.isEmpty()) {
             JOptionPane.showMessageDialog(this, "ERROR: Username or password cannot be empty, try again.");
             return;
@@ -176,15 +174,12 @@ public class ParakeetLoginUI extends JFrame {
         //if info isn't in use, shows success message
         if (session.createUser(un, pw)) {
             //asks user if they want to be taken to login screen
-            int answer = JOptionPane.showOptionDialog(
+            int answer = JOptionPane.showConfirmDialog(
                 this, 
                 "Would you like to login now?", 
                 "Sign Up Succesful", 
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.INFORMATION_MESSAGE,
-                null,
-                null,  
-                null);
+                JOptionPane.YES_NO_OPTION
+                );
 
             //takes user  to login screen if yes is pressed
             if (answer == JOptionPane.YES_OPTION) {

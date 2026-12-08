@@ -20,6 +20,7 @@ public class ParakeetChatUI extends JFrame {
     private final JButton backButton;
     private final JButton sendFileButton;
     private final JButton refreshButton;
+    private final JButton switchInput;
 
     private int nextMessageY = 10;
 
@@ -76,6 +77,10 @@ public class ParakeetChatUI extends JFrame {
         refreshButton = new JButton("\u27F3");
         refreshButton.setFont(refreshButton.getFont().deriveFont(20f));
         refreshButton.setBounds(421, 0, 65, 25);
+
+        //NOT IMPLEMENTED, will overlay send file button over text input so users
+        //know through the ui design they cant send text with a file
+        switchInput = new JButton("\u02261");
 
         //creates text to show who user is logged in as, position and size of it too
         loggedInAs = new JLabel("Username: " + username);
@@ -168,6 +173,7 @@ public class ParakeetChatUI extends JFrame {
                     senderName = senderDocument.getString("username");
                 }
                 
+                //detects if message is a file send to add download button
                 if (message != null && message.startsWith("File: ")) {
                     String filename = message.substring(6);
 
@@ -256,19 +262,20 @@ public class ParakeetChatUI extends JFrame {
         messagePanel.repaint();
     }
 
+    //window to choose file pops up, sends to backend, and then adds download button to chatroom
     private void chooseAndSendFile() {
         JFileChooser fileChooser = new JFileChooser();
-
+        
+        //exits if user cancels
         int result = fileChooser.showOpenDialog(this);
-
         if (result != JFileChooser.APPROVE_OPTION) {
             return;
         }
 
         File selectedFile = fileChooser.getSelectedFile();
-
         String fileName = selectedFile.getName();
 
+        //stores file message in backend
         Boolean stored = session.sendMessage(
             userID, 
             chatroom, 
@@ -276,11 +283,13 @@ public class ParakeetChatUI extends JFrame {
             selectedFile.getAbsolutePath()
         );
 
+        //if not stored, error message
         if (!stored) {
             JOptionPane.showMessageDialog(null, "ERROR: File couldn't be sent.");
             return;
         }
 
+        //stores latest message ID of user so downloading actually downloads specific file
         int fileMessageID = session.getMaxMID(userID);
 
         addFileButtonToScreen(
@@ -292,6 +301,7 @@ public class ParakeetChatUI extends JFrame {
         );
     }
 
+    //adds download button for file to screen
     private void addFileButtonToScreen(
         String sender,
         int senderID,
@@ -299,6 +309,7 @@ public class ParakeetChatUI extends JFrame {
         String filename,
         boolean sentByCurrentUser
     ) {
+        //creates button component
         JButton fileButton = new JButton(sender + ": Download " + filename);
         fileButton.setForeground(Color.BLACK);
         
@@ -308,12 +319,14 @@ public class ParakeetChatUI extends JFrame {
         int margin = 25;
         int messageX;
 
+        //sets position of button depending on who sends file
         if (sentByCurrentUser) {
             messageX = panelWidth - margin - messageWidth;
         } else {
             messageX = margin;
         }
 
+        //size and position of button
         fileButton.setBounds(
             messageX,
             nextMessageY,
@@ -321,6 +334,7 @@ public class ParakeetChatUI extends JFrame {
             messageHeight
         );
 
+        //when button is pressed, opens window to save file
         fileButton.addActionListener(e -> {
             JFileChooser saveChooser = new JFileChooser();
 
@@ -341,14 +355,16 @@ public class ParakeetChatUI extends JFrame {
 
         messagePanel.add(fileButton);
 
+        //moves next message lower and increases height to be scrolled
         nextMessageY += messageHeight + 5;
-
         messagePanel.setPreferredSize(new Dimension(480, Math.max(350, nextMessageY + 20)));
 
+        //refreshes window to show changes
         messagePanel.revalidate();
         messagePanel.repaint();
     }
 
+    //opens chatroom list window, closes chatroom window
     private void openChatroomList() {
         ParakeetChatroomListUI chatListWindow = new ParakeetChatroomListUI(userID);
         chatListWindow.setVisible(true);

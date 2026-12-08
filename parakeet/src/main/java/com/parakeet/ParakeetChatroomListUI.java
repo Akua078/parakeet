@@ -79,7 +79,7 @@ public class ParakeetChatroomListUI extends JFrame {
         createChatroomButton.addActionListener(e -> createChatroom());
         //logs out and sends user to login screen when log out button is pressed
         logoutButton.addActionListener(e -> logOutOfChatroomList());
-        //refreshes chatrooms screen when button is pressed
+        //refreshes chatrooms list screen when button is pressed
         refreshButton.addActionListener(e -> loadChatrooms());
     }
 
@@ -146,8 +146,8 @@ public class ParakeetChatroomListUI extends JFrame {
         //stores username entered
         String enteredUsername = JOptionPane.showInputDialog(this, "Enter a username to message:");
 
-        //stops if user cancels or blank field
-        if (enteredUsername == null || enteredUsername.trim().isEmpty()) {
+        //asks user to enter a username if blank field
+        if (enteredUsername.trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a username.");
             return;
         }
